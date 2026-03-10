@@ -8,6 +8,7 @@ module rv32i_cpu (
     input  [31:0] drdata,
     output [31:0] instr_addr,
     output        dwe,
+    output [ 2:0] o_funct3,
     output [31:0] daddr,
     output [31:0] dwdata
 );
@@ -23,6 +24,7 @@ module rv32i_cpu (
         .alu_src    (alu_src),
         .alu_control(alu_control),
         .rfwd_src   (rfwd_src),
+        .o_funct3   (o_funct3),
         .dwe        (dwe)
     );
 
@@ -39,6 +41,7 @@ module control_unit (
     output logic       alu_src,
     output logic [3:0] alu_control,
     output logic       rfwd_src,
+    output logic [2:0] o_funct3,
     output logic       dwe
 );
 
@@ -48,6 +51,7 @@ module control_unit (
         alu_src     = 1'b0;
         alu_control = 4'b0000;
         rfwd_src    = 1'b0;
+        o_funct3    = 3'b000;
         dwe         = 1'b0;
 
         case (opcode)
@@ -56,6 +60,7 @@ module control_unit (
                 alu_src     = 1'b0;
                 alu_control = ({funct7[5], funct3});
                 rfwd_src    = 1'b0;
+                o_funct3    = 3'b000;
                 dwe         = 1'b0;
             end
             `S_TYPE: begin
@@ -63,6 +68,7 @@ module control_unit (
                 alu_src     = 1'b1;
                 alu_control = 4'b0000;
                 rfwd_src    = 1'b0;
+                o_funct3    = funct3;
                 dwe         = 1'b1;
             end
 
@@ -71,7 +77,18 @@ module control_unit (
                 alu_src     = 1'b1;
                 alu_control = 4'b0000;
                 rfwd_src    = 1'b1;
+                o_funct3    = funct3;
                 dwe         = 1'b0;
+            end
+
+            `I_TYPE: begin
+                rf_we   = 1'b1;
+                alu_src = 1'b1;
+                if (funct3 == 3'b101) alu_control = ({funct7[5], funct3});
+                else alu_control = ({1'b0, funct3});
+                rfwd_src = 1'b0;
+                o_funct3 = funct3;
+                dwe      = 1'b0;
             end
         endcase
     end

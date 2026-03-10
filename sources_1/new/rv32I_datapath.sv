@@ -97,10 +97,11 @@ module imm_extender (
                 };
             end
 
-            `IL_TYPE: begin  //load
+            `I_TYPE, `IL_TYPE: begin  //load
                 imm_data = {{20{instr_data[31]}}, instr_data[31:20]};
             end
 
+            
 
         endcase
     end
@@ -147,7 +148,7 @@ endmodule
 module alu (
     input        [31:0] rd1,          //RS1
     input        [31:0] rd2,          // RS2
-    input        [ 3:0] alu_control,  //func7[6] ,funct3 : 4bit
+    input        [ 3:0] alu_control,  //funct7[6] ,funct3 : 4bit
     output logic [31:0] alu_result
 );
 
