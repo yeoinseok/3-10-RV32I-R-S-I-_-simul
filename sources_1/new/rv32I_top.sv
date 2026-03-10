@@ -6,7 +6,7 @@ module rv32I_top (
 );
 
     logic dwe;
-    logic [31:0] instr_addr, instr_data, dwaddr, dwdata, drdata;
+    logic [31:0] instr_addr, instr_data, daddr, dwdata, drdata;
 
     instruction_mem U_INSTRUTION_MEM (.*);
     rv32i_cpu U_RV32I (.*);

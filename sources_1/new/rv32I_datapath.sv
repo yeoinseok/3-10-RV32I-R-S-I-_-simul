@@ -9,14 +9,17 @@ module rv32I_datapath (
     input         alu_src,
     input  [ 3:0] alu_control,
     input  [31:0] instr_data,
+    input  [31:0] drdata,
+    input         rfwd_src,
     output [31:0] instr_addr,
-    output [31:0] dwaddr,
+    output [31:0] daddr,
     output [31:0] dwdata
 
 
 );
     logic [31:0] rd1, rd2, alu_result, imm_data, alurs2_data;
-    assign dwaddr = alu_result;
+    logic [31:0] rfwb_data;
+    assign daddr  = alu_result;
     assign dwdata = rd2;
 
     program_counter U_PC (
@@ -31,7 +34,7 @@ module rv32I_datapath (
         .RA1  (instr_data[19:15]),
         .RA2  (instr_data[24:20]),
         .WA   (instr_data[11:7]),
-        .Wdata(alu_result),
+        .Wdata(rfwb_data),
         .rf_we(rf_we),
         .RD1  (rd1),
         .RD2  (rd2)
@@ -56,7 +59,19 @@ module rv32I_datapath (
         .alu_control(alu_control),
         .alu_result (alu_result)
     );
+
+
+    mux_2x1 U_WB_MUX (
+        .in0(alu_result),
+        .in1(drdata),
+        .mux_sel(rfwd_src),
+        .out_mux(rfwb_data)
+    );
 endmodule
+
+
+
+
 
 module mux_2x1 (
     input        [31:0] in0,
@@ -81,6 +96,12 @@ module imm_extender (
                     {20{instr_data[31]}}, instr_data[31:25], instr_data[11:7]
                 };
             end
+
+            `IL_TYPE: begin  //load
+                imm_data = {{20{instr_data[31]}}, instr_data[31:20]};
+            end
+
+
         endcase
     end
 endmodule
